@@ -1,0 +1,50 @@
+name: Build Sondz 4G Real APK
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install p4a
+          sudo apt-get install -y libpcap-dev
+
+      - name: Build APK with Scapy Support
+        run: |
+          p4a apk --name "Sondz 4G" \
+                  --version "2.0" \
+                  --package "com.sondz4g.real" \
+                  --requirements python3,kivy,scapy \
+                  --orientation portrait \
+                  --window \
+                  --dir "." \
+                  --private . \
+                  --androidapi 24 \
+                  --arch=arm64-v8a \
+                  --permission=android.permission.INTERNET \
+                  --permission=android.permission.ACCESS_NETWORK_STATE \
+                  --permission=android.permission.ACCESS_WIFI_STATE \
+                  --permission=android.permission.CHANGE_NETWORK_STATE \
+                  --permission=android.permission.MODIFY_PHONE_STATE \
+                  --permission=android.permission.BLUETOOTH \
+                  --permission=android.permission.BLUETOOTH_ADMIN
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: Sondz4G-Real-APK
+          path: dist/Sondz4G-*/build/outputs/apk/debug/*.apk
+          
